@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { hasSupabaseConfig } from "../../lib/supabase";
+import { ThemePicker } from "./theme";
 import { Household, Person } from "../../lib/household";
 import {
   fetchExpenses,
@@ -122,6 +123,8 @@ export function ProfileSheet({
             <small>{copied ? "¡Copiado!" : "Código para invitar · toca para copiar"}</small>
           </button>
         ) : null}
+
+        <ThemePicker />
 
         {notificationPermission !== "granted" ? (
           <button className="secondary-action full" disabled={enabling} onClick={enableNotifications} type="button">

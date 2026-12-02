@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
+import { Figtree, Orbitron } from "next/font/google";
+import { themeBootScript } from "../lib/theme-boot";
 import "./globals.css";
 import "./kiosk.css";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Letra del tema cyberpunk: solo se descarga si alguien elige ese tema.
+const orbitron = Orbitron({ subsets: ["latin"], variable: "--font-cyber", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: "NestLoop",
@@ -40,7 +43,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html className={figtree.variable} lang="es">
+    <html className={`${figtree.variable} ${orbitron.variable}`} lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

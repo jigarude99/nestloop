@@ -285,6 +285,12 @@ Interfaz reconstruida desde cero (`app/globals.css` nuevo, tablero en `app/kiosk
 4. **Corrección**: un atraso de una persona ya no bloquea a las demás; cada quien paga su primer mes pendiente (`firstUnpaidPeriod`) y la tarjeta muestra el mes vigente (`billDisplayPeriod`). **Pendiente en la base de datos**: `recurring_active_period` (recordatorios) todavía usa el primer mes que no pagaron todos; hay que alinearlo con esta lógica.
 5. **Turnos**: filas compactas con botón "Hecho" y deshacer inmediato. **Agenda** (antes Horarios): semana con pagos, turnos y reservas; reservar varios días a la vez y aviso de choques.
 
+### Fase 24 — Temas Claro, Oscuro y Cyberpunk (2026-12-01)
+
+1. Selector en **Mi perfil → Apariencia**; cada teléfono guarda su tema (`localStorage` "nestloop-theme"). El script de `lib/theme-boot.ts` lo aplica antes de pintar (sin parpadeo) y la barra del sistema toma el color del tema.
+2. Todos los colores pasan por variables de `:root` en `app/globals.css` (`--solid`, `--on-solid`, `--on-status`, `--shade`, `--money-bg`…). Los temas solo redefinen variables en `:root[data-theme="dark"|"cyber"]`; las animaciones no cambian.
+3. Cambio de tema con círculo que se expande (View Transitions) o fundido de respaldo. Cyberpunk añade rejilla, líneas de escaneo, letra Orbitron en títulos (solo se descarga si se usa), destello "glitch" en el título y brillos neón.
+
 ---
 
 ## 5. Reglas de trabajo para el agente
