@@ -553,11 +553,12 @@ export function NestLoopApp({
           />
 
           {loading ? (
-            <div className="empty-state loading-state">
-              <span className="loading-mark small">
-                <RotateCw size={22} />
-              </span>
-              <strong>Cargando tu casa…</strong>
+            <div className="skeleton-stack" role="status" aria-label="Cargando tu casa…">
+              <span className="skeleton sk-title" />
+              <span className="skeleton sk-card" />
+              <span className="skeleton sk-row" />
+              <span className="skeleton sk-row" />
+              <span className="skeleton sk-row" />
             </div>
           ) : loadError ? (
             <div className="empty-state">
@@ -570,7 +571,7 @@ export function NestLoopApp({
               </button>
             </div>
           ) : (
-            <>
+            <div className="view-anim" key={activeView}>
               {activeView === "home" ? (
                 <HomeView
                   currentUser={currentUser}
@@ -635,7 +636,7 @@ export function NestLoopApp({
               {activeView === "people" ? (
                 <PeopleView household={household} rotations={rotations} />
               ) : null}
-            </>
+            </div>
           )}
         </div>
 

@@ -295,6 +295,38 @@ export function rotationIcon(icon: RotationIcon) {
   return Sparkles;
 }
 
+/** Monto que sube contando hasta su valor (y anima cuando cambia). */
+export function AnimatedMoney({ value, className }: { value: number; className?: string }) {
+  const [shown, setShown] = useState(0);
+  const current = useRef(0);
+
+  useEffect(() => {
+    const start = current.current;
+    const reduce =
+      typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || Math.abs(start - value) < 0.005) {
+      current.current = value;
+      setShown(value);
+      return;
+    }
+    let frame = 0;
+    const began = performance.now();
+    const duration = 700;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - began) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const next = progress === 1 ? value : start + (value - start) * eased;
+      current.current = next;
+      setShown(next);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return <strong className={className}>{money(Math.round(shown * 100) / 100)}</strong>;
+}
+
 /** Muestra una imagen de un bucket privado usando una URL firmada. */
 export function SignedImage({
   bucket,

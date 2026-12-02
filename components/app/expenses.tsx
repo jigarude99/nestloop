@@ -23,7 +23,7 @@ import {
   Users,
   X
 } from "lucide-react";
-import { FormEvent, ReactNode, useMemo, useState } from "react";
+import { CSSProperties, FormEvent, ReactNode, useMemo, useState } from "react";
 import { Person } from "../../lib/household";
 import {
   expenseStatus,
@@ -45,6 +45,7 @@ import {
   CATEGORIES,
   ModalBackdrop,
   PhotoPicker,
+  AnimatedMoney,
   SignedImage,
   ZoomableImage,
   methodLabel,
@@ -282,11 +283,11 @@ function BalancesPanel({
       <div className="money-card">
         <div>
           <span>Debes en total</span>
-          <strong>{money(iOwe)}</strong>
+          <AnimatedMoney value={iOwe} />
         </div>
         <div>
           <span>Te deben en total</span>
-          <strong className="positive">{money(owedToMe)}</strong>
+          <AnimatedMoney className="positive" value={owedToMe} />
         </div>
       </div>
       <p className="section-note">Con cada persona se compensa lo que le debes con lo que te debe.</p>
@@ -358,7 +359,12 @@ export function ExpensesView({
         ) : null}
       </header>
 
-      <div className="subtabs" aria-label="Secciones de gastos">
+      <div
+        className="subtabs"
+        aria-label="Secciones de gastos"
+        style={{ "--tab": tab === "expenses" ? 0 : tab === "balances" ? 1 : 2 } as CSSProperties}
+      >
+        <span className="subtab-indicator" aria-hidden="true" />
         <button className={tab === "expenses" ? "active" : ""} onClick={() => setTab("expenses")} type="button">
           Facturas
         </button>
@@ -371,16 +377,17 @@ export function ExpensesView({
         </button>
       </div>
 
+      <div className="tab-anim" key={tab}>
       {tab === "expenses" ? (
         <>
           <div className="money-card">
             <div>
               <span>Te toca pagar</span>
-              <strong>{money(totals.toPay)}</strong>
+              <AnimatedMoney value={totals.toPay} />
             </div>
             <div>
               <span>Te deben</span>
-              <strong className="positive">{money(totals.incoming)}</strong>
+              <AnimatedMoney className="positive" value={totals.incoming} />
             </div>
           </div>
           <ExpensesPanel expenses={expenses} onOpen={setActiveExpenseId} />
@@ -399,6 +406,7 @@ export function ExpensesView({
           onUnmark={onUnmarkBill}
         />
       )}
+      </div>
     </section>
   );
 }
@@ -780,7 +788,7 @@ export function ExpenseDetail({
           </button>
         </div>
 
-        <div className={`status-banner is-${status.tone}`}>
+        <div className={`status-banner is-${status.tone}`} key={status.bucket}>
           <ReceiptStamp size="lg" tone={status.tone} />
           <div>
             <strong>{summary[status.bucket].title}</strong>

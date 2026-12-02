@@ -12,7 +12,7 @@ import {
   type ScheduleSlot
 } from "../../lib/api";
 import { SlotRow, todayIndex } from "./agenda";
-import { money, rotationIcon, useApp } from "./core";
+import { AnimatedMoney, money, rotationIcon, useApp } from "./core";
 import { ExpenseRow } from "./expenses";
 import { monthlyIsDue, recurringDueStatus } from "./monthly";
 
@@ -84,11 +84,11 @@ export function HomeView({
       <button className="money-card as-button" onClick={onOpenExpenses} type="button">
         <div>
           <span>Te toca pagar</span>
-          <strong>{money(totals.toPay)}</strong>
+          <AnimatedMoney value={totals.toPay} />
         </div>
         <div>
           <span>Te deben</span>
-          <strong className="positive">{money(totals.incoming)}</strong>
+          <AnimatedMoney className="positive" value={totals.incoming} />
         </div>
       </button>
 

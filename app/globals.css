@@ -28,8 +28,11 @@
 
   --radius: 18px;
   --radius-sm: 12px;
-  --shadow-card: 0 1px 2px rgba(21, 33, 27, 0.05);
+  --shadow-card: 0 1px 2px rgba(21, 33, 27, 0.04), 0 6px 18px -10px rgba(21, 33, 27, 0.14);
+  --shadow-pop: 0 2px 4px rgba(21, 33, 27, 0.06), 0 14px 30px -12px rgba(21, 33, 27, 0.22);
   --shadow-sheet: 0 -12px 40px rgba(21, 33, 27, 0.18);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --nav-height: 68px;
 }
 
@@ -53,7 +56,10 @@ html {
 body {
   min-height: 100dvh;
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(900px 420px at 50% -260px, rgba(15, 138, 104, 0.13), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
 }
 
 button,
@@ -125,9 +131,11 @@ small {
   position: fixed;
   inset: auto 0 0;
   z-index: 80;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  box-shadow: 0 -10px 30px -18px rgba(21, 33, 27, 0.25);
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 
 .brand-lockup {
@@ -162,7 +170,15 @@ small {
   height: 30px;
   place-items: center;
   border-radius: 999px;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.nav-button {
+  transition: color 0.2s ease;
+}
+
+.nav-button:active .nav-icon {
+  transform: scale(0.9);
 }
 
 .nav-button.active {
@@ -171,8 +187,10 @@ small {
 }
 
 .nav-button.active .nav-icon {
-  background: var(--ink);
+  background: linear-gradient(160deg, #24453a, var(--ink));
+  box-shadow: 0 6px 14px -6px rgba(21, 33, 27, 0.55);
   color: #fff;
+  animation: nl-pill 0.35s var(--ease-spring);
 }
 
 .top-bar {
@@ -308,16 +326,34 @@ small {
   padding: 0 18px;
   font-weight: 750;
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.2s ease,
+    transform 0.18s var(--ease-spring);
+}
+
+.primary-action:active:not(:disabled),
+.secondary-action:active:not(:disabled),
+.danger-action:active:not(:disabled),
+.tiny-button:active:not(:disabled),
+.chip:active,
+.turn-done:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .primary-action {
-  background: var(--ink);
+  background: linear-gradient(170deg, #2a4a3e, var(--ink) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 18px -10px rgba(21, 33, 27, 0.7);
   color: #fff;
 }
 
 .primary-action:hover:not(:disabled) {
-  background: #24342b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 24px -10px rgba(21, 33, 27, 0.75);
+}
+
+.primary-action:disabled {
+  box-shadow: none;
 }
 
 .secondary-action {
@@ -417,18 +453,33 @@ small {
 
 /* Tarjeta de dinero */
 .money-card {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
+  overflow: hidden;
   border: 0;
-  border-radius: var(--radius);
-  background: var(--ink);
+  border-radius: 20px;
+  background:
+    radial-gradient(260px 160px at 100% 0%, rgba(95, 224, 180, 0.22), transparent 70%),
+    radial-gradient(200px 140px at 0% 120%, rgba(255, 195, 92, 0.12), transparent 70%),
+    linear-gradient(150deg, #1f3d32, #121d17 75%);
+  box-shadow: 0 16px 32px -18px rgba(18, 33, 25, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: #fff;
-  padding: 15px 0;
+  padding: 16px 0;
   text-align: left;
 }
 
+.money-card.as-button {
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+}
+
+.money-card.as-button:active {
+  transform: scale(0.985);
+}
+
 .money-card > div {
+  position: relative;
   display: grid;
   gap: 3px;
   min-width: 0;
@@ -458,6 +509,7 @@ small {
 
 /* Subpestañas */
 .subtabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
@@ -466,8 +518,23 @@ small {
   padding: 3px;
 }
 
+/* Pastilla blanca que se desliza bajo la pestaña activa */
+.subtab-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 12px) / 3);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transform: translateX(calc(var(--tab, 0) * (100% + 3px)));
+  transition: transform 0.35s var(--ease-out);
+}
+
 .subtabs button {
   position: relative;
+  z-index: 1;
   min-height: 40px;
   border: 0;
   border-radius: 11px;
@@ -478,9 +545,11 @@ small {
   font-weight: 700;
 }
 
+.subtabs button {
+  transition: color 0.25s ease;
+}
+
 .subtabs button.active {
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
   color: var(--ink);
 }
 
@@ -1748,6 +1817,7 @@ label > span {
 }
 
 .modal-sheet {
+  will-change: auto;
   display: grid;
   align-content: start;
   gap: 14px;
@@ -1759,7 +1829,7 @@ label > span {
   background: var(--surface);
   box-shadow: var(--shadow-sheet);
   padding: 0 16px calc(18px + env(safe-area-inset-bottom));
-  animation: nl-rise 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation: nl-rise 0.38s var(--ease-out) backwards;
 }
 
 @keyframes nl-fade {
@@ -1770,7 +1840,8 @@ label > span {
 
 @keyframes nl-rise {
   from {
-    transform: translateY(24px);
+    transform: translateY(70px);
+    opacity: 0.4;
   }
 }
 
@@ -2942,6 +3013,227 @@ input:disabled {
 .setup-toggle button.active {
   background: var(--surface);
   color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+   Movimiento. Todas las animaciones usan "backwards": al terminar no dejan un
+   transform puesto, porque eso rompería las ventanas emergentes de adentro.
+   --------------------------------------------------------------------------- */
+@keyframes nl-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes nl-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes nl-pill {
+  from {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+}
+
+@keyframes nl-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes nl-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes nl-sheen {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.view-anim {
+  animation: nl-enter 0.42s var(--ease-out) backwards;
+}
+
+.tab-anim {
+  display: grid;
+  gap: 14px;
+  animation: nl-enter 0.35s var(--ease-out) backwards;
+}
+
+.group-stack > *,
+.list-card > *,
+.view-stack > *,
+.week-strip > *,
+.turn-chips > * {
+  animation: nl-enter 0.45s var(--ease-out) backwards;
+}
+
+.view-stack > :nth-child(2),
+.group-stack > :nth-child(2),
+.list-card > :nth-child(2),
+.week-strip > :nth-child(2),
+.turn-chips > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.view-stack > :nth-child(3),
+.group-stack > :nth-child(3),
+.list-card > :nth-child(3),
+.week-strip > :nth-child(3),
+.turn-chips > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+.view-stack > :nth-child(4),
+.group-stack > :nth-child(4),
+.list-card > :nth-child(4),
+.week-strip > :nth-child(4),
+.turn-chips > :nth-child(4) {
+  animation-delay: 0.12s;
+}
+.view-stack > :nth-child(5),
+.group-stack > :nth-child(5),
+.list-card > :nth-child(5),
+.week-strip > :nth-child(5) {
+  animation-delay: 0.16s;
+}
+.view-stack > :nth-child(n + 6),
+.group-stack > :nth-child(n + 6),
+.list-card > :nth-child(n + 6),
+.week-strip > :nth-child(n + 6) {
+  animation-delay: 0.2s;
+}
+
+.stamp-badge {
+  animation: nl-pop 0.45s var(--ease-spring) 0.15s backwards;
+}
+
+.status-banner {
+  animation: nl-enter 0.4s var(--ease-out) backwards;
+}
+
+.status-banner .stamp {
+  animation: nl-pop 0.5s var(--ease-spring) backwards;
+}
+
+.progress-bar > span {
+  transform-origin: left center;
+  animation: nl-grow 0.8s var(--ease-out) 0.15s backwards;
+}
+
+.turn-flash {
+  animation: nl-enter 0.35s var(--ease-out) backwards;
+}
+
+.turn-done.primary {
+  box-shadow: 0 8px 16px -10px rgba(18, 146, 95, 0.9);
+  transition: transform 0.18s var(--ease-spring), box-shadow 0.2s ease;
+}
+
+.subtab-dot,
+.notification-button > span {
+  animation: nl-pop 0.5s var(--ease-spring) 0.3s backwards;
+}
+
+.empty-state > svg,
+.open-day > svg {
+  animation: nl-float 3.2s ease-in-out infinite;
+}
+
+.expense-card,
+.action-row,
+.settle-row,
+.slot-row,
+.bill-main,
+.turn-main {
+  transition: background-color 0.15s ease;
+}
+
+.bill-card,
+.list-card,
+.all-clear {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+@media (hover: hover) {
+  .expense-card:hover,
+  .action-row:hover,
+  .settle-row:hover,
+  button.slot-row:hover,
+  .turn-main:hover {
+    background-color: #f8f7f3;
+  }
+
+  .bill-card:hover,
+  .list-card:hover {
+    box-shadow: var(--shadow-pop);
+  }
+}
+
+.week-day,
+.chip,
+.day-picker button {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s var(--ease-spring);
+}
+
+.week-day:active,
+.day-picker button:active {
+  transform: scale(0.94);
+}
+
+.week-day.selected {
+  box-shadow: 0 10px 20px -12px rgba(21, 33, 27, 0.7);
+}
+
+/* Las hojas emergentes que viven dentro de listas abren al instante, sin cascada */
+.view-stack > .modal-backdrop,
+.group-stack > .modal-backdrop,
+.list-card > .modal-backdrop {
+  animation: nl-fade 0.16s ease-out;
+  animation-delay: 0s;
+}
+
+/* Esqueleto de carga */
+.skeleton-stack {
+  display: grid;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--soft) 30%, #f8f7f2 50%, var(--soft) 70%);
+  background-size: 200% 100%;
+  animation: nl-sheen 1.4s linear infinite;
+}
+
+.sk-title {
+  width: 55%;
+  height: 30px;
+  border-radius: 10px;
+}
+
+.sk-card {
+  height: 86px;
+  border-radius: 20px;
+}
+
+.sk-row {
+  height: 66px;
 }
 
 /* Pantallas grandes: barra lateral y hojas centradas */
